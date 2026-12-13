@@ -58,13 +58,6 @@ const Footer = () => {
                                     <span className="text-[#F4F4F5]/85">Av. Bernardino de Campos, 79 - Paraíso, São Paulo - SP</span>
                                 </a>
                             </li>
-                            <li className="w-full max-w-sm md:max-w-none">
-                                <p className="text-white/90 font-medium mb-1">Mix Arena</p>
-                                <a href="https://maps.app.goo.gl/e7CH76B9ZyYtn5MK7" target="_blank" rel="noopener noreferrer" className="flex items-start gap-2 justify-center md:justify-start hover:text-[#54AE21] transition-colors">
-                                    <MapPin className="h-4 w-4 text-[#54AE21] mt-0.5 flex-shrink-0" />
-                                    <span className="text-[#F4F4F5]/85">Av. Prof. Celestino Bourroul, 753 - Limão, São Paulo - SP</span>
-                                </a>
-                            </li>
                             <li className="flex items-center gap-2 pt-1 justify-center md:justify-start">
                                 <Mail className="h-4 w-4 text-[#54AE21] flex-shrink-0" />
                                 <button onClick={openMail} className="text-[#F4F4F5]/85 hover:text-[#54AE21] transition-colors">

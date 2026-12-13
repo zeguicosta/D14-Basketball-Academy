@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { 
+import {
   ArrowRight, 
   Trophy, 
   Users, 
@@ -31,6 +32,40 @@ import { faqData } from '../constants/faqData';
 // Renamed Hero to Home
 export function Home() {
   const navigate = useNavigate();
+  const heroVideoRef = useRef(null);
+
+  // O YouTube ignora cc_load_policy=0 quando o vídeo tem legenda automática
+  // (e reativa a legenda quando o vídeo reinicia no loop), então desligamos as
+  // legendas pela API do player: ao carregar, a cada mudança de estado do player
+  // e, como garantia, a cada 2 segundos.
+  const hideHeroVideoCaptions = () => {
+    const player = heroVideoRef.current?.contentWindow;
+    if (!player) return;
+    const send = (message) => player.postMessage(JSON.stringify(message), '*');
+    // Pede para o player avisar o site sobre mudanças de estado.
+    send({ event: 'listening', id: 'hero-video', channel: 'widget' });
+    send({ event: 'command', func: 'setOption', args: ['captions', 'track', {}] });
+    send({ event: 'command', func: 'unloadModule', args: ['captions'] });
+    send({ event: 'command', func: 'unloadModule', args: ['cc'] });
+  };
+
+  useEffect(() => {
+    const onPlayerMessage = (event) => {
+      if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(event.origin)) return;
+      if (event.source !== heroVideoRef.current?.contentWindow) return;
+      let data;
+      try { data = JSON.parse(event.data); } catch { return; }
+      if (data?.event === 'onReady' || data?.event === 'onStateChange' || data?.event === 'initialDelivery') {
+        hideHeroVideoCaptions();
+      }
+    };
+    window.addEventListener('message', onPlayerMessage);
+    const interval = setInterval(hideHeroVideoCaptions, 2000);
+    return () => {
+      window.removeEventListener('message', onPlayerMessage);
+      clearInterval(interval);
+    };
+  }, []);
 
   // Function to open WhatsApp link in a new tab
   const openWhatsApp = () => {
@@ -57,7 +92,9 @@ export function Home() {
           {/* Vídeo YouTube como fundo (autoplay, mute, loop) */}
           <div className="hero-video-wrap">
             <iframe
-              src="https://www.youtube-nocookie.com/embed/D4aF3BwAh6M?start=16&autoplay=1&mute=1&loop=1&playlist=D4aF3BwAh6M&controls=0&modestbranding=1&showinfo=0&rel=0&iv_load_policy=3&cc_load_policy=0&disablekb=1&fs=0"
+              ref={heroVideoRef}
+              onLoad={hideHeroVideoCaptions}
+              src="https://www.youtube-nocookie.com/embed/D4aF3BwAh6M?start=16&autoplay=1&mute=1&loop=1&playlist=D4aF3BwAh6M&controls=0&modestbranding=1&showinfo=0&rel=0&iv_load_policy=3&cc_load_policy=0&disablekb=1&fs=0&enablejsapi=1"
               title="D14 Basketball Academy - Camp"
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -153,7 +190,7 @@ export function Home() {
                   className="flex items-center gap-2 hover:text-[#54AE21] transition-colors group text-sm"
                 >
                   <MapPin className="h-5 w-5 group-hover:scale-110 transition-transform flex-shrink-0" />
-                  <span>Ver localizações</span>
+                  <span>Ver localização</span>
                 </a>
                 <a
                   href="#perguntas-frequentes"
